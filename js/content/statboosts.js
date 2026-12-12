@@ -8,7 +8,7 @@ const T = [
   // key         small  med  large
   ['vitality',     6,   12,   22],
   ['ferocity',     4,    7,   12],
-  ['tempo',        4,    7,   12],
+  ['tempo',        3,    5,    8],   // was 4/7/12 (R-23: speed boosts too strong)
   ['grit',         1,    2,    4],
   ['reflex',       3,    5,    8],
   ['recovery',     6,   10,   18],

@@ -143,7 +143,7 @@ export function startRoomMinions(sim, p) {
       }
     }
   }
-  applyPersistents(sim, p);
+  applyPersistents(sim, p, true);   // the room door: once-per-room grants refresh here
 }
 
 // PERSISTENT ACTIVES — the third door, and the same door widened.
@@ -166,18 +166,21 @@ export function startRoomMinions(sim, p) {
 // a dropped skill keeps its form for the rest of the run. Un-slot clears the
 // form, its stats, its field and its shield; re-slot builds them again from
 // nothing rather than on top of a residue.
-export function applyPersistents(sim, p) {
+// `door` is true only at a room's start. The per-tick call (it keeps a slot
+// change honest) must not re-grant what a node gives once per room — see the
+// shield in enterPersistent.
+export function applyPersistents(sim, p, door = false) {
   for (const [id, rank] of Object.entries(p.skillRanks || {})) {
     if (!(rank > 0)) continue;
     const sk = SKILL_BY_ID[id];
     if (!sk || !sk.persist) continue;
     const slotted = (p.loadout || []).includes(id);
-    if (slotted) enterPersistent(sim, p, sk, id, rank);
+    if (slotted) enterPersistent(sim, p, sk, id, rank, door);
     else exitPersistent(sim, p, sk, id);
   }
 }
 
-function enterPersistent(sim, p, sk, id, rank) {
+function enterPersistent(sim, p, sk, id, rank, door = false) {
   const q = sk.persist;
   if (q.form && p.form !== q.form) {
     p.form = q.form;
@@ -245,7 +248,15 @@ function enterPersistent(sim, p, sk, id, rank) {
   // 'armor'` reads `p.engines.armor` — which mirrors `grit`, so it has to be
   // taken AFTER the form's stats have landed or the form's own Grit is missing
   // from it. `Math.max` tops up without stacking on a re-entry.
-  if (q.shield) {
+  //
+  // ONCE PER ROOM (12 Dec 2026). `applyPersistents` also runs every tick, and
+  // this line ran with it: the shield was refilled to full sixty times a
+  // second, so the Necromancer's Marrownaut absorbed every hit that reached it
+  // — measured, 81 of 81 in a region-2 room, 0% of its health lost while every
+  // other class lost 2–5% a second. It is granted when the node is slotted and
+  // at the room door; a shield broken mid-room stays broken until the next one.
+  // A broken shield keeps its PERSIST_T marker, which is what says "granted".
+  if (q.shield && (door || p.shieldT !== PERSIST_T)) {
     p.shield = Math.max(p.shield || 0, rankedDamage(q.shield.amount, sk, rank) * engineScale(q.shield, p, sk));
     p.shieldT = PERSIST_T;
   }

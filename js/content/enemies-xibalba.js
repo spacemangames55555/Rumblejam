@@ -116,36 +116,36 @@ export const XIB_ENEMIES = [
   // that is about one Colossus and one Bloodpriest per room.
   {
     id: 'xib_jade_colossus', domain: 'physical', name: 'Jade Colossus', behavior: 'brute',
-    hp: 52, spd: 62, dmg: 15, radius: 27, mats: 4, w: 0.18,
+    hp: 52, spd: 62, dmg: 7, radius: 27, mats: 4, w: 0.18,
     shape: 'square', color: '#2f7d6a',
     telegraph: {
       windupMs: 700, recoverMs: 540, cooldownMs: 3200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 135 }, damage: 38, domain: 'physical',
+      shape: { kind: 'circle', radius: 135 }, damage: 22, domain: 'physical',
     },
   },
   {
     id: 'xib_bloodpriest', domain: 'spiritual', name: 'Bloodpriest', behavior: 'warden',
-    hp: 36, spd: 82, dmg: 8, radius: 20, mats: 4, w: 0.25,
+    hp: 36, spd: 82, dmg: 7, radius: 20, mats: 4, w: 0.25,
     shape: 'hex', color: '#9c2f3a', shieldR: 155, shieldReduce: 0.5,
     telegraph: {
       windupMs: 500, recoverMs: 440, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'cone', angle: 110, range: 190 }, damage: 26, domain: 'spiritual',
+      shape: { kind: 'cone', angle: 110, range: 190 }, damage: 22, domain: 'spiritual',
     },
   },
 ];
 
 export const XIB_BOSS = {
   id: 'xib_boss', name: 'Ixkik, the Blood Moon', domain: 'spiritual',
-  hp: 1600, spd: 64, dmg: 20, radius: 48, mats: 45,
+  hp: 1600, spd: 64, dmg: 14, radius: 48, mats: 45,
   shape: 'hex', color: '#6d1f3d',
   telegraph: {
     windupMs: 640, recoverMs: 520, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-    shape: { kind: 'cone', angle: 120, range: 300 }, damage: 44, domain: 'spiritual',
+    shape: { kind: 'cone', angle: 120, range: 300 }, damage: 41, domain: 'spiritual',
   },
   // Same reach fix as region 1's, at region 2's numbers. Its phase-1 cone
   // already reaches 300, so the lane starts further out (minDist 300, not 210)
   // — the charge answers kiting, it does not duplicate the cone.
-  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 660, width: 84, dmg: 44, minDist: 300 },
+  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 660, width: 84, dmg: 41, minDist: 300 },
   // SIGNATURE — THE MOON'S HALO, THEN ITS BLOOD (`ring`, then `pools`; ruling
   // R-18). The first boss that fills the room. A slow ring of ten leaves her
   // rim every five seconds; the gaps between bolts are wider than a body, so

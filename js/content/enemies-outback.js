@@ -71,11 +71,11 @@ export const AUS_ENEMIES = [
     // game at the lowest draw weight (landmark frequency goes inverse to
     // weight, roster brief constraint 6).
     id: 'aus_diprotodon', domain: 'physical', name: 'Diprotodon', behavior: 'brute',
-    hp: 72, spd: 58, dmg: 18, radius: 30, mats: 4, w: 0.15,
+    hp: 72, spd: 58, dmg: 14, radius: 30, mats: 4, w: 0.15,
     shape: 'square', color: '#8a6a4f',
     telegraph: {
       windupMs: 740, recoverMs: 560, cooldownMs: 3300, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 150 }, damage: 46, domain: 'physical',
+      shape: { kind: 'circle', radius: 150 }, damage: 43, domain: 'physical',
     },
   },
   {
@@ -116,13 +116,13 @@ export const AUS_ENEMIES = [
 // phase of the last fight is a boss inside a horde — which is the game.
 export const AUS_BOSS = {
   id: 'aus_boss', name: 'Megalania, the Last Dragon', domain: 'physical',
-  hp: 13000, spd: 72, dmg: 30, radius: 56, mats: 150,
+  hp: 13000, spd: 72, dmg: 16, radius: 56, mats: 150,
   shape: 'hex', color: '#7a5a2f',
   telegraph: {
     windupMs: 680, recoverMs: 520, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-    shape: { kind: 'circle', radius: 200 }, damage: 56, domain: 'physical',
+    shape: { kind: 'circle', radius: 200 }, damage: 47, domain: 'physical',
   },
-  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 720, width: 92, dmg: 56, minDist: 320 },
+  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 720, width: 92, dmg: 47, minDist: 320 },
   beams: { cd: 9, windup: 1.3, count: 3, width: 26, spin: 0.5, dur: 3.0, dmg: 16 },
   ring: { cd: 4, count: 16, speed: 280, dmg: 12 },
   p2: {
@@ -133,7 +133,7 @@ export const AUS_BOSS = {
     adds: { cd: 8, count: 5, id: 'aus_dust_dingo', cap: 12 },
     telegraph: {
       windupMs: 500, recoverMs: 400, cooldownMs: 2200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'line', width: 130, length: 520 }, damage: 52, domain: 'spiritual',
+      shape: { kind: 'line', width: 130, length: 520 }, damage: 47, domain: 'spiritual',
     },
   },
 };

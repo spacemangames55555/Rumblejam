@@ -138,6 +138,12 @@ export const CONFIG = {
   DOOR_COUNTDOWN: 3,
 
   DODGE_CAP: 60,
+  // THE SPEED CAP (R-23, 12 Dec 2026): bonus move speed tops out at +40%.
+  // Base speed (300) already outruns every enemy in the game; uncapped speed
+  // stacks reached +60% by region 7 (fastest class +94%), the fastest fodder
+  // was a third of the player's speed, and a playtest said speed boosts were
+  // too strong and the fights rarely dangerous. Negative speed is not capped.
+  SPEED_BONUS_CAP: 40,
   // THE ASSASSIN'S KILLBOX. A trap is a world entity on every tick, so the cap is
   // a perf floor before it is a balance one — the same reason the Sundian's coral
   // is capped at eight. Placing past the cap retires the OLDEST trap, so a

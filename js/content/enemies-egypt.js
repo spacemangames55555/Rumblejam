@@ -73,23 +73,23 @@ export const EG_ENEMIES = [
   // ---- the landmarks: heavy, and seen rarely ----
   {
     id: 'eg_sphinx', domain: 'mental', name: 'Sphinx', behavior: 'brute',
-    hp: 54, spd: 60, dmg: 14, radius: 27, mats: 4, w: 0.20,
+    hp: 54, spd: 60, dmg: 7, radius: 27, mats: 4, w: 0.20,
     shape: 'hex', color: '#b08a4a',
     telegraph: {
       windupMs: 700, recoverMs: 540, cooldownMs: 3200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 135 }, damage: 38, domain: 'mental',
+      shape: { kind: 'circle', radius: 135 }, damage: 22, domain: 'mental',
     },
   },
   {
     // A crocodile-headed temple guard that commits to a lane. The region's
     // third shape, and the one that reaches a player who is kiting the Sphinx.
     id: 'eg_sobek_guard', domain: 'spiritual', name: 'Sobek Guard', behavior: 'dasher',
-    hp: 38, spd: 84, dmg: 9, radius: 20, mats: 4, w: 0.25,
+    hp: 38, spd: 84, dmg: 7, radius: 20, mats: 4, w: 0.25,
     shape: 'arrow', color: '#4f7a4a',
     dash: { windup: 0.6, speed: 560, dur: 0.5, cd: 3.0 },
     telegraph: {
       windupMs: 520, recoverMs: 440, cooldownMs: 3000, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'line', width: 80, length: 320 }, damage: 28, domain: 'spiritual',
+      shape: { kind: 'line', width: 80, length: 320 }, damage: 22, domain: 'spiritual',
     },
   },
 ];
@@ -112,13 +112,13 @@ export const EG_ENEMIES = [
 // runs against it on the balance pass.
 export const EG_BOSS = {
   id: 'eg_boss', name: 'Apep, the Unmaking Coil', domain: 'spiritual',
-  hp: 2600, spd: 66, dmg: 22, radius: 50, mats: 75,
+  hp: 2600, spd: 66, dmg: 11, radius: 50, mats: 75,
   shape: 'hex', color: '#5a2d6b',
   telegraph: {
     windupMs: 660, recoverMs: 520, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-    shape: { kind: 'line', width: 110, length: 480 }, damage: 46, domain: 'spiritual',
+    shape: { kind: 'line', width: 110, length: 480 }, damage: 32, domain: 'spiritual',
   },
-  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 680, width: 88, dmg: 46, minDist: 300 },
+  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 680, width: 88, dmg: 32, minDist: 300 },
   adds: { cd: 9, count: 4, id: 'eg_mummy', cap: 10 },
   p2: {
     atFrac: 0.5, spdMult: 1.2,
@@ -126,7 +126,7 @@ export const EG_BOSS = {
     adds: { cd: 6.5, count: 5, id: 'eg_mummy', cap: 14 },
     telegraph: {
       windupMs: 480, recoverMs: 400, cooldownMs: 2200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 200 }, damage: 42, domain: 'spiritual',
+      shape: { kind: 'circle', radius: 200 }, damage: 32, domain: 'spiritual',
     },
   },
 };

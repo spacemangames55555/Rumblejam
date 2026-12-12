@@ -262,6 +262,31 @@ Two fixtures then disagreed with the first pass, and both were right. `tree_dps`
 
 **Cost, recorded rather than hidden.** The Hunter's hounds now die to bosses like everyone else's animals, and the Hunter's boss time-to-kill went from about the median to ×1.2–1.5 of it — it joins the Priest, Witch Doctor and Mage as the classes that are slow against bosses (next pass). Its ring output and room clear rate are unchanged. And the Necromancer's skeletons, which stack several health passives on top of the faster Summons scaling, now carry ~1,200 health — they were already never dying, so this changes no output, but a skeleton that taunts is now a very good wall. Survival is the measurement that will say whether that matters.
 
+## R-23 — No hit deletes a typical character, and speed has a ceiling (12 Dec)
+
+**Found.** The owner's playtest, across several classes: "I die too fast", "I am rarely in danger" and "speed boosts are too strong". `tools/lib/hit_share.mjs` measures every hit in the game as a share of a typical character's health at the level a player meets it. "Typical" means the median of fourteen built characters, with Defense mitigation applied.
+- **Hits were spiky.** A fodder touch cost 3–6% of health. A landmark slam cost 24–84%, a landmark touch up to 31%, and a boss slam or charge 43–100%: Mokele-mbembe one-shot a typical character. Most of a room could not hurt you, then one slam deleted you.
+- **Nothing could catch you.** Base player speed, 300, outran every enemy in the game before a single card; the fastest fodder was 82% of it. Speed cards stacked without limit, so by region 7 the median character ran at 480 and the fastest class at 582.
+
+**Ruled.**
+1. **Ceilings on one hit.** The cap is a share of a typical character's health:
+
+   | Role | Touch | Committed attack (slam, charge, beam, boom) |
+   |---|---|---|
+   | Fodder | 8% | 15% |
+   | Special | 8% | 15% |
+   | Landmark | 10% | 30% |
+   | Boss | 12% | 35% |
+
+   Only hits above their ceiling were lowered, and nothing was raised. That was 50 fields across 16 landmarks and bosses in regions 1–8: Rot Hippo's slam 40 → 18, the Drowned King's slam 52 → 31, Apep's touch 22 → 11, and so on. Region 1 is almost untouched.
+2. **A speed ceiling.** Bonus move speed stops at **+40%** (`CONFIG.SPEED_BONUS_CAP`, applied with the dodge cap). Negative speed is not capped. Speed cards are **+3 / +5 / +8%** (were +4 / +7 / +12%).
+
+**Checked.** `hit_share_gate` recomputes all 106 hits from live content and fourteen built characters and holds every ceiling. It also holds the speed cap on the sheet and in actual movement, and the card sizes. Two planted defects are caught: Rot Hippo's slam put back to 40, and the speed clamp removed.
+
+**What it did and did not do.** With the player mortal and the room bot dodging (map 3, regions 2 / 4 / 5 / 7), the biggest single hit in a typical room fell from 13 / 9 / 10 / 6% of health to 7 / 7 / 5 / 6%. Deaths did not move (7 / 10 / 8 / 7 of 12 before, 7 / 10 / 7 / 7 after), because this bot dies by attrition, not slams. Its damage now comes from specials (32–39%), landmarks (22–26%) and projectiles, beams and zones (23–40%). Fodder touches are only 1–12%. A human reads telegraphs better than this bot, so attrition is **not** tuned from bot data. It is the owner's next playtest question.
+
+**Found on the way: the Necromancer was immune (KNOWN-DEFECTS #45).** Marrownaut's persistent shield was refilled every tick, so it absorbed every hit that reached it. The Necromancer lost 0.0–0.2% of its health a second while every other class lost 1–5%. Fixed: the shield is granted once per room. It now loses 1.6–2.1% a second, in the sturdy tier with the Blacksmith and Samurai. That is the "rarely in danger" half of the report, on the owner's main class.
+
 ## R-22 — A marked boss is a room's worth of judgment (17 Nov)
 
 **Found.** Four classes kill bosses well behind the roster. Boss time-to-kill, all fourteen classes, built at the level a player meets each boss (`tools/boss_ttk_probe.mjs`, god mode, adds culled). Medians are **44.4 / 56.3 / 154.6 s** for regions 2 / 5 / 8:

@@ -73,11 +73,11 @@ export const RU_ENEMIES = [
     // The forest's own giant, come north. The widest light-landmark circle so
     // far, on the longest wind-up.
     id: 'ru_leshy', domain: 'mental', name: 'Leshy', behavior: 'brute',
-    hp: 64, spd: 60, dmg: 16, radius: 29, mats: 4, w: 0.16,
+    hp: 64, spd: 60, dmg: 10, radius: 29, mats: 4, w: 0.16,
     shape: 'square', color: '#4e5d43',
     telegraph: {
       windupMs: 740, recoverMs: 560, cooldownMs: 3300, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 145 }, damage: 42, domain: 'mental',
+      shape: { kind: 'circle', radius: 145 }, damage: 30, domain: 'mental',
     },
   },
   {
@@ -122,20 +122,20 @@ export const RU_ENEMIES = [
 // be different rather than longer.
 export const RU_BOSS = {
   id: 'ru_boss', name: 'Koschei the Deathless', domain: 'mental',
-  hp: 2800, spd: 70, dmg: 26, radius: 46, mats: 105,
+  hp: 2800, spd: 70, dmg: 11, radius: 46, mats: 105,
   shape: 'hex', color: '#8fa3b0',
   telegraph: {
     windupMs: 640, recoverMs: 520, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-    shape: { kind: 'line', width: 90, length: 460 }, damage: 50, domain: 'mental',
+    shape: { kind: 'line', width: 90, length: 460 }, damage: 34, domain: 'mental',
   },
-  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 700, width: 86, dmg: 50, minDist: 300 },
+  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 700, width: 86, dmg: 34, minDist: 300 },
   p2: {
     atFrac: 0.5, spdMult: 1.2,
     chargeCd: 3.8,
     ward: { reduce: 0.85, hpMult: 0.15 },
     telegraph: {
       windupMs: 480, recoverMs: 400, cooldownMs: 2200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'cone', angle: 130, range: 300 }, damage: 46, domain: 'mental',
+      shape: { kind: 'cone', angle: 130, range: 300 }, damage: 34, domain: 'mental',
     },
   },
 };
