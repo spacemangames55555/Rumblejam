@@ -697,6 +697,7 @@ export class Sim {
     }
     tohStats(this, p, s);   // the Thrones of Heaven sheet layer (no-op on classic)
     s.reflex = clamp(s.reflex, 0, p.reflexCap);
+    s.tempo = Math.min(s.tempo, CONFIG.SPEED_BONUS_CAP);   // R-23
     s.vitality = Math.max(1, Math.round(s.vitality));
     const oldMax = p.stats ? p.stats.vitality : s.vitality;
     p.stats = s;

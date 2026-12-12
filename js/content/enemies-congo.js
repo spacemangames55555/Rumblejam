@@ -78,11 +78,11 @@ export const CAF_ENEMIES = [
   // ---- the landmarks: heavy, and seen rarely ----
   {
     id: 'caf_rot_hippo', domain: 'physical', name: 'Rot Hippo', behavior: 'brute',
-    hp: 60, spd: 62, dmg: 15, radius: 28, mats: 4, w: 0.18,
+    hp: 60, spd: 62, dmg: 6, radius: 28, mats: 4, w: 0.18,
     shape: 'square', color: '#6b5a66',
     telegraph: {
       windupMs: 720, recoverMs: 540, cooldownMs: 3200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 140 }, damage: 40, domain: 'physical',
+      shape: { kind: 'circle', radius: 140 }, damage: 18, domain: 'physical',
     },
   },
   {
@@ -90,11 +90,11 @@ export const CAF_ENEMIES = [
     // fodder standing in it is NOT one-hit. With a Mask-Bearer behind it this
     // is the region's whole lesson in one place.
     id: 'caf_elder_mask', domain: 'spiritual', name: 'Elder Mask', behavior: 'warden',
-    hp: 40, spd: 80, dmg: 9, radius: 20, mats: 4, w: 0.25,
+    hp: 40, spd: 80, dmg: 6, radius: 20, mats: 4, w: 0.25,
     shape: 'hex', color: '#a8452f', shieldR: 160, shieldReduce: 0.5,
     telegraph: {
       windupMs: 500, recoverMs: 440, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'cone', angle: 110, range: 190 }, damage: 28, domain: 'spiritual',
+      shape: { kind: 'cone', angle: 110, range: 190 }, damage: 18, domain: 'spiritual',
     },
   },
 ];
@@ -113,13 +113,13 @@ export const CAF_ENEMIES = [
 // boss's real attack is the floor.
 export const CAF_BOSS = {
   id: 'caf_boss', name: 'Mokele-mbembe, the River-Stopper', domain: 'spiritual',
-  hp: 3200, spd: 60, dmg: 24, radius: 54, mats: 90,
+  hp: 3200, spd: 60, dmg: 11, radius: 54, mats: 90,
   shape: 'hex', color: '#3d5a4a',
   telegraph: {
     windupMs: 700, recoverMs: 540, cooldownMs: 2900, retryFrac: 0.25, recoverFrozen: true,
-    shape: { kind: 'circle', radius: 185 }, damage: 48, domain: 'spiritual',
+    shape: { kind: 'circle', radius: 185 }, damage: 33, domain: 'spiritual',
   },
-  charge: { cd: 5.4, windup: 0.9, dur: 0.75, speed: 640, width: 96, dmg: 48, minDist: 300 },
+  charge: { cd: 5.4, windup: 0.9, dur: 0.75, speed: 640, width: 96, dmg: 33, minDist: 300 },
   pools: { cd: 7, count: 3, radius: 80, windup: 1.0, dps: 12, dur: 5 },
   p2: {
     atFrac: 0.5, spdMult: 1.15,
@@ -127,7 +127,7 @@ export const CAF_BOSS = {
     pools: { cd: 5, count: 4, radius: 85, windup: 0.9, dps: 14, dur: 6 },
     telegraph: {
       windupMs: 520, recoverMs: 420, cooldownMs: 2300, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'line', width: 120, length: 500 }, damage: 44, domain: 'spiritual',
+      shape: { kind: 'line', width: 120, length: 500 }, damage: 33, domain: 'spiritual',
     },
   },
 };

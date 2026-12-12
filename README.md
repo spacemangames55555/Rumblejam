@@ -733,6 +733,12 @@ never loads them:
   `tools/glyph_sheet.html` (serve the repo root, open
   `/tools/glyph_sheet.html`) shows every one at the size it is drawn in play,
   beside the polygon it replaced.
+- `node tools/hit_share_gate.mjs` — **no hit deletes a typical character,
+  and speed has a ceiling** (R-23). Measures all 106 hits in the game (every
+  touch, slam, charge, beam and boom) as a share of a typical character's
+  health at the level a player meets them, from live content and fourteen
+  built characters, against a ceiling per role. Also holds the +40% speed cap
+  in actual movement and the speed card sizes. `--verbose` prints every hit.
 - `node tools/hazard_gate.mjs` — **every region's ground does what it
   says.** A character is stood on the real floor of a plain fight in each
   region with the wave stopped: a slow is timed against open floor, a burn is

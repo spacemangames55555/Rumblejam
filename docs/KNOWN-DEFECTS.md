@@ -2094,3 +2094,13 @@ at 1200 ms is the acceptance check.
 
 Three planted defects are each caught: spoils shown immediately, extraction ignoring the panels, and no clock.
 
+## #45 — (High) The Necromancer's Marrownaut shield refilled every tick, making it immune — FIXED 12 Dec 2026
+
+**Found while measuring the owner's survival report.** With the player mortal and the room bot, the Necromancer lost 0.0–0.2% of its health a second in region 2 and 5 rooms, while every other class lost 1–5%. Enemies reached it (7–10 within arm's length) and swung constantly. Every hit that i-frames did not stop was **absorbed**: 81 of 81 in one region-2 room.
+
+**Cause.** `applyPersistents` runs every tick, which keeps a slot change honest, and its comment says the enter step is a no-op once the state matches. The shield line was not: `p.shield = max(p.shield, full amount)` refilled Marrownaut's shield to full sixty times a second. The shield was meant to be "recomputed at the door", once per room.
+
+**Fixed.** The shield is granted when the node is slotted and at the room door (`applyPersistents(sim, p, true)` from `startRoomMinions`). A shield broken mid-room keeps its `PERSIST_T` marker and stays broken until the next room. The Necromancer now loses 1.6–2.1% of its health a second.
+
+**Gated.** `persist_gate`: a shield broken mid-room stays broken through 2 s of play, and the next room's door gives it back. The old per-tick refill, planted, is caught. `engine_gate`'s armor probe now stages its Defense before the door, as a character who earned it would have it, and still finds the shield scaling with Defense (81 against 35).
+

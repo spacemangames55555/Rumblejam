@@ -37,7 +37,7 @@ that has never been seen to fail proves nothing. When you add a check, break
 the thing on purpose and watch it go red.
 
 **Decisions are written down.** `docs/design/rulings-2026-11.md` holds every
-balance call made in this push (R-1 … R-22), each with the measurement behind
+balance call made in this push (R-1 … R-23), each with the measurement behind
 it, and the owner's four instructions (U-1 … U-4). Read it before changing a
 number it set. `docs/GDD.md` is the design; `docs/KNOWN-DEFECTS.md` is what is
 known to be wrong.
@@ -122,7 +122,14 @@ Measured and not yet fixed:
 - **Crowd-clearing barely grows with level** for about half the roster, so
   the horde cannot grow across the run. `HORDE_REGION_RATE` in `js/arenas.js`
   was fitted around that and should be re-measured once it is fixed.
-- **Survival is the biggest open question, and I could not answer it.** With
+- **Survival, as of 12 Dec (R-23, KNOWN-DEFECTS #45).** One-shots are gone,
+  bonus speed caps at +40%, and the Necromancer is no longer immune: its
+  shield was being refilled every tick. Under the mortal room bot most
+  classes still die by attrition in 20–60 s at map 3, from specials,
+  landmarks and projectiles, not fodder. That is the owner's next playtest
+  question: whether attrition feels fair to a human who reads telegraphs.
+  Options if it does not: trim special slams, or a small baseline regen.
+- **Survival was the biggest open question (before 12 Dec).** With
   the player mortal (`node tools/region_pace.mjs --mortal`), the room bot dies
   in most rooms of regions 1–5 with most classes; the tanky and self-healing
   ones (Necromancer, Savage, Blacksmith, Priest) live. But the bot dies in
@@ -201,6 +208,7 @@ Full text and measurements: `docs/design/rulings-2026-11.md`.
 | R-20 | Every region's ground hazard is built: a slow, a burn, a current, ice or a sweeping front; players only. |
 | R-21 | Every region's Nest Purge besieges its own nest, which births the region's own commonest creature. |
 | R-22 | A marked boss counts as a full room of the Priest's marks. |
+| R-23 | No single hit takes more than 35% of a typical character's health; bonus speed caps at +40%. |
 
 ---
 

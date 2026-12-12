@@ -66,11 +66,11 @@ export const IND_ENEMIES = [
   // ---- the landmarks: heavy, and seen rarely ----
   {
     id: 'ind_coral_colossus', domain: 'physical', name: 'Coral Colossus', behavior: 'brute',
-    hp: 68, spd: 58, dmg: 17, radius: 29, mats: 4, w: 0.15,
+    hp: 68, spd: 58, dmg: 12, radius: 29, mats: 4, w: 0.15,
     shape: 'square', color: '#d6736b',
     telegraph: {
       windupMs: 740, recoverMs: 560, cooldownMs: 3300, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 148 }, damage: 44, domain: 'physical',
+      shape: { kind: 'circle', radius: 148 }, damage: 37, domain: 'physical',
     },
   },
   {
@@ -102,13 +102,13 @@ export const IND_ENEMIES = [
 // the seventh region's and not an earlier one.
 export const IND_BOSS = {
   id: 'ind_boss', name: 'The Drowned King', domain: 'mental',
-  hp: 4400, spd: 66, dmg: 28, radius: 52, mats: 120,
+  hp: 4400, spd: 66, dmg: 10, radius: 52, mats: 120,
   shape: 'hex', color: '#2f5f8a',
   telegraph: {
     windupMs: 660, recoverMs: 520, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-    shape: { kind: 'cone', angle: 125, range: 310 }, damage: 52, domain: 'mental',
+    shape: { kind: 'cone', angle: 125, range: 310 }, damage: 31, domain: 'mental',
   },
-  charge: { cd: 5.2, windup: 0.85, dur: 0.75, speed: 700, width: 90, dmg: 52, minDist: 320 },
+  charge: { cd: 5.2, windup: 0.85, dur: 0.75, speed: 700, width: 90, dmg: 31, minDist: 320 },
   vortex: { cd: 8, windup: 1.0, pullR: 420, pullSpd: 180, dur: 2.4, dps: 10, coreR: 120 },
   p2: {
     atFrac: 0.5, spdMult: 1.2,
@@ -117,7 +117,7 @@ export const IND_BOSS = {
     ring: { cd: 4.5, count: 14, speed: 240, dmg: 12 },
     telegraph: {
       windupMs: 500, recoverMs: 400, cooldownMs: 2300, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 210 }, damage: 48, domain: 'mental',
+      shape: { kind: 'circle', radius: 210 }, damage: 31, domain: 'mental',
     },
   },
 };

@@ -138,7 +138,7 @@ export const PNW_ENEMIES = [
     // biggest zone — more punishing must mean more time to read it, or the
     // decision is a coin flip rather than a read.
     id: 'pnw_bark_hulk', domain: 'physical', name: 'Bark Hulk', behavior: 'brute',
-    hp: 34, spd: 66, dmg: 11, radius: 25, mats: 3, w: 0.25,
+    hp: 34, spd: 66, dmg: 10, radius: 25, mats: 3, w: 0.25,
     shape: 'square', color: '#5d4a33',
     telegraph: {
       windupMs: 680, recoverMs: 520, cooldownMs: 3300, retryFrac: 0.25, recoverFrozen: true,

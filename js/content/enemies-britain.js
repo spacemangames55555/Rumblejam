@@ -68,20 +68,20 @@ export const GB_ENEMIES = [
   // ---- the landmarks: heavy, and seen rarely ----
   {
     id: 'gb_stone_giant', domain: 'physical', name: 'Stone Giant', behavior: 'brute',
-    hp: 50, spd: 62, dmg: 14, radius: 27, mats: 4, w: 0.20,
+    hp: 50, spd: 62, dmg: 7, radius: 27, mats: 4, w: 0.20,
     shape: 'square', color: '#7d7a6e',
     telegraph: {
       windupMs: 700, recoverMs: 540, cooldownMs: 3200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 130 }, damage: 36, domain: 'physical',
+      shape: { kind: 'circle', radius: 130 }, damage: 23, domain: 'physical',
     },
   },
   {
     id: 'gb_sidhe_knight', domain: 'mental', name: 'Sidhe Knight', behavior: 'warden',
-    hp: 36, spd: 82, dmg: 8, radius: 20, mats: 4, w: 0.25,
+    hp: 36, spd: 82, dmg: 7, radius: 20, mats: 4, w: 0.25,
     shape: 'hex', color: '#5e8f6b', shieldR: 155, shieldReduce: 0.5,
     telegraph: {
       windupMs: 500, recoverMs: 440, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'cone', angle: 110, range: 190 }, damage: 26, domain: 'mental',
+      shape: { kind: 'cone', angle: 110, range: 190 }, damage: 23, domain: 'mental',
     },
   },
 ];
@@ -96,13 +96,13 @@ export const GB_ENEMIES = [
 // and shapes only).
 export const GB_BOSS = {
   id: 'gb_boss', name: 'The Hollow King', domain: 'mental',
-  hp: 2300, spd: 64, dmg: 20, radius: 48, mats: 60,
+  hp: 2300, spd: 64, dmg: 12, radius: 48, mats: 60,
   shape: 'hex', color: '#4b3f6b',
   telegraph: {
     windupMs: 640, recoverMs: 520, cooldownMs: 2800, retryFrac: 0.25, recoverFrozen: true,
-    shape: { kind: 'cone', angle: 120, range: 300 }, damage: 44, domain: 'mental',
+    shape: { kind: 'cone', angle: 120, range: 300 }, damage: 37, domain: 'mental',
   },
-  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 660, width: 84, dmg: 44, minDist: 300 },
+  charge: { cd: 5.0, windup: 0.85, dur: 0.75, speed: 660, width: 84, dmg: 37, minDist: 300 },
   // SIGNATURE — ELF-SHOT, THEN THE HUNT (`volley`, then `adds`; ruling R-18).
   // In the old belief a sudden pain or a wasting sickness was elf-shot: an
   // arrow from the hill that no one saw loosed. He looses them in an aimed
@@ -118,7 +118,7 @@ export const GB_BOSS = {
     adds: { cd: 9, count: 3, id: 'gb_hunt_rider', cap: 6 },
     telegraph: {
       windupMs: 470, recoverMs: 400, cooldownMs: 2200, retryFrac: 0.25, recoverFrozen: true,
-      shape: { kind: 'circle', radius: 190 }, damage: 40, domain: 'mental',
+      shape: { kind: 'circle', radius: 190 }, damage: 37, domain: 'mental',
     },
   },
 };

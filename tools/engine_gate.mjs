@@ -148,7 +148,13 @@ const PROBES = {
     // sheet. High staging puts Grit on it; low staging leaves it at zero. Grit
     // does not otherwise touch a shield step's amount, so the comparison stays
     // the engine's.
-    high: (g, p) => g._applyPerm(p, { grit: 40 }),
+    // The shield reads `armor` AT THE DOOR — granted once per room since
+    // 12 Dec 2026, when a per-tick refill was found making Marrownaut immune
+    // (js/skillsim.js enterPersistent). So the staged Grit has to be on the
+    // sheet when the door runs, as it is for a character who earned it before
+    // the room, and the door is run again here after staging it — one tick
+    // later, because `p.engines.armor` copies Grit on the tick.
+    high: (g, p) => { g._applyPerm(p, { grit: 40 }); g.tick(); SKROOM.applyPersistents(g, p, true); },
   },
   shift: {
     what: 'attunements banked this room',

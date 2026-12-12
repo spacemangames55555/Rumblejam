@@ -377,6 +377,33 @@ for (const sk of PERSISTENT) {
   }
 }
 
+// ---- A PERSISTENT SHIELD IS GIVEN ONCE PER ROOM ----
+// 12 Dec 2026: `applyPersistents` runs every tick, and the shield line ran with
+// it — Marrownaut's shield was refilled to full sixty times a second and the
+// Necromancer absorbed every hit that reached it (81 of 81 in a region-2 room,
+// 0% of its health lost while every other class lost 2–5% a second). A broken
+// shield must stay broken until the next room's door, and come back there.
+for (const sk of PERSISTENT.filter(s => s.persist.shield)) {
+  const { g, p } = build(TREES[sk.tree].classId, chainTo(sk.id));
+  setLoadout(g, p, [sk.id, null, null, null, null, null, null, null]);
+  applyPersistents(g, p);
+  const full = p.shield;
+  for (const e of [...g.enemyPool]) g.enemyPool.release(e);
+  g.spawnQueue.length = 0; if (g.wave) Object.assign(g.wave, { r0: 0, r1: 0, dur: 1e9 });
+  // break it the way a hit does: the shield absorbs, and the marker stays
+  let guard = 0;
+  while (p.shield > 0 && guard++ < 200) { p.invuln = 0; g.hurtPlayer(p, 25, null); }
+  const broken = p.shield;
+  for (let i = 0; i < 120; i++) g.tick();
+  const afterTicks = p.shield;
+  applyPersistents(g, p, true);   // the next room's door
+  const atDoor = p.shield;
+  if (full > 0 && broken <= 0 && afterTicks <= 0) ok(`${sk.name}: a shield of ${full.toFixed(0)} broken mid-room stays broken through 2 s of play — it is not refilled every tick`);
+  else bad(`${sk.name}: shield ${full.toFixed(1)}, broken to ${broken.toFixed(1)}, and ${afterTicks.toFixed(1)} after 2 s of play — a persistent shield is refilling mid-room`);
+  if (atDoor >= full - 1e-6) ok(`${sk.name}: and the next room's door gives it back (${atDoor.toFixed(0)})`);
+  else bad(`${sk.name}: the next room's door left the shield at ${atDoor.toFixed(1)}, want ${full.toFixed(1)}`);
+}
+
 console.log(`\n${checks} check(s), ${fails} failure(s)`);
 if (!fails) console.log('A PERSISTENT ACTIVE HOLDS WHILE SLOTTED, AND ONLY WHILE SLOTTED');
 process.exit(fails ? 1 : 0);
