@@ -151,7 +151,12 @@ export function updateHud(meta, view, hctx) {
     if (looting) {
       ec.innerHTML = `<b class="ec-loot">◆ sweep! ${Math.ceil(view.loot)}s</b>`;
     } else if (view.inc) {
-      ec.innerHTML = `<span class="ec-inc">〰 incoming</span><span class="ec-n">${n}</span>`;
+      // THE WAVE CLOCK. A horde wave ends on it, and what is still standing
+      // then falls — so it has to be on screen (12 Dec 2026 playtest).
+      const wl = view.wl;
+      const clock = wl !== null && wl !== undefined
+        ? `<span class="ec-time ${wl <= 5 ? 'warn' : ''}">⏱ ${Math.ceil(wl)}s</span>` : '';
+      ec.innerHTML = `${clock}<span class="ec-inc">〰 incoming</span><span class="ec-n">${n}</span>`;
     } else {
       ec.innerHTML = `<b class="ec-n exact">⚔ ${n}</b>`;
     }

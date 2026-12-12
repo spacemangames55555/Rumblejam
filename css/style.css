@@ -576,3 +576,15 @@ body.touch-on .diff-pick{min-height:44px; font-size:13px; padding:8px 14px;}
   .world-atlas{padding:12px;}
   .wd-name{font-size:16px;}
 }
+
+/* After-the-fight step strip (12 Dec 2026): above every end-of-room panel. */
+#endroom-steps{position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:40; display:flex; gap:6px; align-items:center;
+  flex-wrap:wrap; justify-content:center; max-width:calc(100vw - 32px); padding:6px 12px; border-radius:8px;
+  background:#0c0d13e6; border:1px solid #3a3f5c; font-size:13px; color:#8c91ad; pointer-events:none;}
+#endroom-steps .es-head{color:#cfd3e6; letter-spacing:1px; font-weight:600; margin-right:4px;}
+#endroom-steps .es-step.now{color:#ffd45e; font-weight:700;}
+#endroom-steps .es-step.done{color:#5ee0a8;}
+#endroom-steps .es-sep{color:#4a4f6c;}
+/* The wave clock (12 Dec 2026). */
+.ec-time{margin-right:8px; color:#cfd3e6; font-variant-numeric:tabular-nums;}
+.ec-time.warn{color:#ff5d6c; font-weight:700;}

@@ -784,6 +784,13 @@ never loads them:
   it also holds the SAVE: the build stored on a character survives the storage
   round trip and load validation, a new session entering region 3 from it gets
   every carried field back, a forged save is refused, and Reset starts over.
+- `node --experimental-websocket tools/endroom_order_test.mjs` (browser) —
+  **after a fight, one panel at a time, in one order, and the wave clock is on
+  screen.** Clears an elite room and a plain room in the real page, resolves
+  each panel as a player would, and records what is on top: level-up cards →
+  champion spoils → skill points → shop, never two at once, the step strip
+  agreeing with the screen. Then checks the HUD's wave clock and the TIME!
+  banner. KNOWN-DEFECTS #44.
 - `node --experimental-websocket tools/save_persist_test.mjs` (browser) — **a
   character's level, skills and gear are saved with its region progress, in
   the real page.** Builds a Necromancer, abandons the run, reads localStorage,
