@@ -1571,7 +1571,13 @@ function handleEvent(ev) {
     // skill panel and over the shop, so where they showed up in the sequence
     // depended on whether you had levelled. Now they are held and released by
     // pokeSkillsAnnounce, after the cards and before the skill points.
-    case 'treasure': if (ev.idx === app.myIdx) { heldTreasure = ev; pokeSkillsAnnounce(); } break;
+    // showTreasure stays in this case, as showShop does in 'shop': the treasure
+    // event is still what opens it (tools/sim_test.mjs reads that wiring).
+    case 'treasure': if (ev.idx === app.myIdx) {
+      if (!bannersActive() && !cardsOutstanding()) { heldTreasure = null; showTreasure(ev); updateEndSteps(); }
+      else heldTreasure = ev;
+      pokeSkillsAnnounce();
+    } break;
     case 'treasureDone': if (ev.idx === app.myIdx) { heldTreasure = null; closeTreasure(); pokeSkillsAnnounce(); } break;
     case 'waveEnd':
       banner('TIME!', 'the wave is over — what is left falls, and its spoils come to you', 2000);

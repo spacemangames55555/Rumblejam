@@ -415,6 +415,10 @@ function drain(sim, p, buyStuff) {
   while (p.pendingOffer && g++ < 40) sim.uiAction(p.idx, { kind: 'levelup', id: p.pendingOffer[0].id });
   if (p.treasureOffer) sim.uiAction(p.idx, { kind: 'treasure', id: p.treasureOffer.picks[0] });
   if (p.boonOffer) sim.uiAction(p.idx, { kind: 'boon', id: p.boonOffer[0].id });
+  // The skill step's Close, which is what a player's client sends once the
+  // points are spent. Since 12 Dec 2026 a player with the step still open does
+  // not count as standing on the exit portal (Sim._tickExtract).
+  if (p.spendOffer) sim.uiAction(p.idx, { kind: 'spendDone' });
   // shops now open at every extraction — act ONCE per shop session, not per tick
   if (p.shop && p._drainKey !== p.shop.key) {
     p._drainKey = p.shop.key;
@@ -727,6 +731,41 @@ try {
   for (let i = 0; i < 10; i++) sim.tick();
   if (!sim.extract) ok('stepping off the portal cancels the countdown'); else fail('countdown survived leaving the portal');
 } catch (err) { fail('extraction consent crashed', err); }
+
+// ---- 7c. a player still in the end-of-room panels is not leaving ----
+// KNOWN-DEFECTS #44: the portal opens at the room's centre, and a player who
+// cleared the room standing there was extracted while still picking cards.
+try {
+  const sim = new Sim({ seed: 21, party: [{ idx: 0, key: 'k', name: 'E', charId: T1, color: '#fff' }] });
+  enterHorde(sim);
+  const p = sim.players[0];
+  sim.wave.done = true; sim.spawnQueue.length = 0;
+  for (const e of [...sim.enemyPool]) sim.enemyPool.release(e);
+  for (let i = 0; i < 45 && !sim.cleared; i++) sim.tick();
+  // the clear opened the shop; leave it open, and leave a spend step pending
+  p.spendOffer = Math.max(1, p.spendOffer || 0);
+  p.x = sim.hatch.x; p.y = sim.hatch.y;
+  for (let i = 0; i < 6 * 60; i++) sim.tick();
+  const held = !sim.extract && sim.phase === 'arena';
+  if (held && p.shopOpen) ok('a player on the portal with the shop and the skill step still open does not start the countdown (6 s)');
+  else fail(`a player still in the panels started extraction: extract ${JSON.stringify(sim.extract)}, phase ${sim.phase}, shopOpen ${p.shopOpen}`);
+  drain(sim, p, false);     // the player takes the cards and spoils, closes the step and the shop
+  for (let i = 0; i < 30; i++) sim.tick();
+  if (sim.extract && sim.extract.t < 4) ok('answering them starts it');
+  else fail(`after closing the panels the countdown did not start (${JSON.stringify(sim.extract)})`);
+  // the valve: a panel the client never shows cannot trap the player
+  const s2 = new Sim({ seed: 21, party: [{ idx: 0, key: 'k', name: 'E', charId: T1, color: '#fff' }] });
+  enterHorde(s2);
+  const q = s2.players[0];
+  s2.wave.done = true; s2.spawnQueue.length = 0;
+  for (const e of [...s2.enemyPool]) s2.enemyPool.release(e);
+  for (let i = 0; i < 45 && !s2.cleared; i++) s2.tick();
+  q.spendOffer = 1; q.x = s2.hatch.x; q.y = s2.hatch.y;
+  let startedAt = null;
+  for (let i = 0; i < (CFG.EXTRACT_MENU_GRACE_S + 2) * 60 && startedAt === null; i++) { s2.tick(); if (s2.extract) startedAt = i / 60; }
+  if (startedAt !== null && startedAt >= CFG.EXTRACT_MENU_GRACE_S - 0.1) ok(`a panel never answered holds the portal for ${startedAt.toFixed(1)} s and no longer — nobody can be trapped`);
+  else fail(`the menu grace did not release the portal as stated (started at ${startedAt})`);
+} catch (err) { fail('extraction menu hold crashed', err); }
 
 // ---- 7c. the party never spawns inside arena architecture ----
 // (cramped layouts can run walls through the exact midpoint — spawns must nudge off)
