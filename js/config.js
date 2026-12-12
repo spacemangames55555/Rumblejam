@@ -327,6 +327,10 @@ export const CONFIG = {
   STRAGGLER_CULL_ALIVE: 8,
   // The clear screen waits this long after the win, so the last death reads.
   STRAGGLER_CLEAR_HOLD_S: 0.5,
+  // A player in the end-of-room panels on the exit portal does not start the
+  // extraction countdown — for at most this long, so a lost message cannot
+  // trap anyone (Sim._tickExtract, 12 Dec 2026).
+  EXTRACT_MENU_GRACE_S: 30,
 
   // Level-up airhorn (the game's first external asset — see assets/)
   AIRHORN_PATH: 'assets/airhorn.mp3',

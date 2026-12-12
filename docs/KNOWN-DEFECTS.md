@@ -2068,3 +2068,29 @@ at 1200 ms is the acceptance check.
 **Gated.** `carry_gate` adds the save path: store, JSON round trip, validate, a new Sim in region 3 gets all 18 carried fields back, a forged save is refused, and reset. Three planted defects are each caught. `save_persist_test` (browser) plays the real page: build, abandon, check localStorage, **reload**, see the level on the world map, enter with the same build, reset. Two planted wiring defects are each caught.
 
 **A save made before this fix has no build in it.** Its level cannot be recovered, because it was never written. The way forward for such a character is Reset.
+
+## #44 — (High) The end of a room: panels out of order, the portal taking players out of the menus, and an invisible wave clock — FIXED 12 Dec 2026
+
+**Reported by the owner from playtest.** "At the end of the round all the enemies just die and I collect all their drops automatically … some enemies are just dying on their own … the end of the round sequence of spending skill points, buying items, and the champion spoils selection … is not clear and seems to change order at times."
+
+**Measured, three causes.**
+1. **The champion spoils had no place in the order.** The level-up cards, the skill step and the shop were held back in sequence by the client. The spoils opened as soon as the clear raised them, at z-index 20, below the cards (30) and the skill panel (26) and above the shop (10). Recorded in the page: an elite room with level-ups went cards → skill points → spoils → shop, with the spoils visible underneath throughout. An elite room without level-ups went spoils → shop.
+2. **The exit portal extracted a player who was still in the menus.** It opens at the room's centre. A player who cleared the room standing there had a 4-second countdown running while still picking cards. Nothing paused it for open panels, so the map opened mid-sequence and the skill-point step was dropped. Whether that happened depended on where you stood, which is why the order seemed to change.
+3. **The wave clock was on nobody's screen.** A horde wave ends on a timer and the fodder still standing dies there (the 2 Nov ruling). The specials follow 3 s later. In regions 1–3, with a Necromancer, that cull is **19–30% of all deaths** and the specials cull another 4–6% (`death_cause` probe). Nothing else kills an enemy without the player: no stray mid-fight deaths, no enemy killed by another. With no visible clock, the cull read as enemies dying on their own.
+
+**Fixed.**
+- The spoils are held and released after the cards and before the skill points. The order is now always: **level-up cards → champion spoils → skill points → shop → walk to the portal**, one panel at a time.
+- A step strip at the top of the screen names the steps this room has and marks the one that is up.
+- A player still in any of those panels does not count as standing on the portal. Two valves keep a lost message from trapping anyone: walking means you are not in a menu, and after 30 s the countdown runs anyway.
+- The HUD shows the wave clock (`⏱ 24s`, red in the last 5 s). A **TIME!** banner says what happens when it runs out.
+
+**Gated.** `endroom_order_test` (browser) resolves each panel as a player would and records what is on top. It covers:
+- the order in an elite room with level-ups;
+- the order in a plain room;
+- never two panels at once;
+- the strip agreeing with the screen;
+- the clock;
+- the banner.
+
+Three planted defects are each caught: spoils shown immediately, extraction ignoring the panels, and no clock.
+

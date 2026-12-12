@@ -311,6 +311,7 @@ initOverlays({
     // The close that actually ends the spend step is what the trader was
     // waiting on. A hide-only close returned above and left the shop stashed.
     revealShop();
+    updateEndSteps();
   },
   setSlot: (slot, id) => sendUi({ kind: 'setSlot', slot, id }),
   combine: (a, b, id, tier) => sendUi({ kind: 'combine', a, b, id, tier }),
@@ -427,6 +428,56 @@ function cardsOutstanding() {
   return !!app.clientOffer;
 }
 
+// Champion spoils still owed: held, on screen, or pending on the host (the
+// pend row for a guest). They sit between the cards and the skill points.
+function treasureOutstanding() {
+  if (heldTreasure) return true;
+  const el = document.getElementById('overlay-treasure');
+  if (el && !el.classList.contains('hidden')) return true;
+  if (app.sim) {
+    const me = app.sim.players[app.myIdx];
+    return !!(me && !me.gone && me.treasureOffer);
+  }
+  return !!app.clientTreasure;
+}
+
+// THE STEP STRIP (12 Dec 2026). After a fight up to four panels follow one
+// another, and a playtest could not tell what came next or why the order
+// changed. The strip names the steps this room has, in order, marks the one on
+// screen, and ends on the portal. Display only: it reads the same gates
+// pokeSkillsAnnounce uses and decides nothing.
+const SPOILS_KINDS = new Set(['elite', 'elite_arena', 'bounty']);
+let endView = null, endKey = '';
+function updateEndSteps(view = endView) {
+  endView = view;
+  const el = document.getElementById('endroom-steps');
+  if (!el) return;
+  const show = !!(view && view.mode === 'arena' && view.cleared && view.kind !== 'siege' && app.mode === 'run');
+  if (!show) { if (endKey) { el.classList.add('hidden'); endKey = ''; } return; }
+  const steps = [['cards', 'Level up'], ...(SPOILS_KINDS.has(view.kind) ? [['spoils', 'Champion spoils']] : []),
+    ['skills', 'Skill points'], ['shop', 'Shop'], ['extract', 'Walk to EXTRACT']];
+  const cur = cardsOutstanding() ? 'cards'
+    : treasureOutstanding() ? 'spoils'
+    : (isSkillsOpen() || (spendOffered() && !app.spendDismissed && unspentPoints() > 0)) ? 'skills'
+    : (isShopOpen() || heldShop) ? 'shop' : 'extract';
+  const at = steps.findIndex(s => s[0] === cur);
+  const key = view.kind + '|' + cur;
+  if (key === endKey) return;
+  endKey = key;
+  el.innerHTML = '<span class="es-head">AFTER THE FIGHT</span>' + steps.map(([id, label], i) =>
+    `<span class="es-step ${i < at ? 'done' : i === at ? 'now' : ''}">${i < at ? '✓ ' : ''}${label}</span>`).join('<span class="es-sep">›</span>');
+  el.classList.remove('hidden');
+}
+
+// Show the held spoils once nothing ahead of them is left.
+function releaseTreasure() {
+  if (!heldTreasure || bannersActive() || cardsOutstanding()) return;
+  const ev = heldTreasure;
+  heldTreasure = null;
+  showTreasure(ev);
+  updateEndSteps();
+}
+
 // True while a Close must only hide the panel. The spend step stays pending
 // on the host, so the automatic open can still run.
 function spendCloseHeld() {
@@ -454,7 +505,7 @@ function syncSkillsLayer() {
 // (a buy or a reroll) keeps updating. Hiding is not closeShop — that would
 // dismiss the stock.
 function shopBlocked() {
-  if (bannersActive() || cardsOutstanding() || isSkillsOpen()) return true;
+  if (bannersActive() || cardsOutstanding() || treasureOutstanding() || isSkillsOpen()) return true;
   if (spendOffered() && !app.spendDismissed) return true;
   return false;
 }
@@ -488,6 +539,7 @@ function revealShop() {
   heldShop = null;
   const me = app.party && app.party.find(m => m.idx === app.myIdx);
   showShop(ev, app.meta, me ? me.charId : null);
+  updateEndSteps();
 }
 
 // Open the spend panel once the banners are gone and the level-up cards have
@@ -507,6 +559,7 @@ function releaseSpendPanel() {
     return;
   }
   toggleSkills(true, true);
+  updateEndSteps();
 }
 
 function scheduleSpendPanel() {
@@ -520,6 +573,7 @@ function scheduleSpendPanel() {
 // are finished, and not on the snapshot cadence while they are still up.
 function pokeSkillsAnnounce() {
   syncSkillsLayer();
+  updateEndSteps();
   if (spendCloseHeld()) {
     if (bannersActive() && !app.spendBannerArm) {
       app.spendBannerArm = true;
@@ -530,6 +584,10 @@ function pokeSkillsAnnounce() {
     }
     return;
   }
+  // THE ORDER, ONE PANEL AT A TIME: cards, then champion spoils, then skill
+  // points, then the shop. The spoils are released here and nothing after
+  // them opens until they are taken or left.
+  if (treasureOutstanding()) { releaseTreasure(); updateEndSteps(); return; }
   const el = document.getElementById('overlay-skills');
   if (el && el.dataset.heldBanner === '1') {
     delete el.dataset.heldBanner;
@@ -1009,6 +1067,8 @@ function startRunCommon() {
   app.lastSnapAt = performance.now(); // grace window before the no-snapshot watchdog may fire
   pendingLevelup = null;
   heldShop = null;
+  heldTreasure = null;
+  app.clientTreasure = false;
   app.spendSeen = false;
   app.spendDismissed = false;
   app.spendBannerArm = false;
@@ -1356,7 +1416,8 @@ function applySnapState(snap) {
   if (mine) {
     if (!mine[1]) { pendingLevelup = null; app.clientOffer = false; closeLevelup(); }
     else app.clientOffer = true;
-    if (!mine[2]) closeTreasure();
+    if (!mine[2]) { heldTreasure = null; app.clientTreasure = false; closeTreasure(); }
+    else app.clientTreasure = true;
     if (!mine[3]) closeBoon();
     if (!mine[4]) closeOpening(); else showOpeningFromPend();
     // §5.5's MAP-END SPEND STEP. Presence, like every row above — but unlike
@@ -1389,6 +1450,8 @@ let pendingLevelup = null;
 // The latest shop event for this player, held until the clear's cards and the
 // skills spend step are both finished. Null once the overlay is shown.
 let heldShop = null;
+// The champion spoils this clear raised, waiting for the cards to finish.
+let heldTreasure = null;
 
 // The top-up is a stack of ordinary level-ups. Nothing in the sim says "this
 // one was the guarantee" — saying so would be a new event, and the banner is
@@ -1503,8 +1566,16 @@ function handleEvent(ev) {
       closeLevelup();
       syncSkillsLayer();
     } break;
-    case 'treasure': if (ev.idx === app.myIdx) showTreasure(ev); break;
-    case 'treasureDone': if (ev.idx === app.myIdx) closeTreasure(); break;
+    // CHAMPION SPOILS WAIT THEIR TURN (12 Dec 2026). They used to open the
+    // moment the clear raised them, underneath the level-up cards and the
+    // skill panel and over the shop, so where they showed up in the sequence
+    // depended on whether you had levelled. Now they are held and released by
+    // pokeSkillsAnnounce, after the cards and before the skill points.
+    case 'treasure': if (ev.idx === app.myIdx) { heldTreasure = ev; pokeSkillsAnnounce(); } break;
+    case 'treasureDone': if (ev.idx === app.myIdx) { heldTreasure = null; closeTreasure(); pokeSkillsAnnounce(); } break;
+    case 'waveEnd':
+      banner('TIME!', 'the wave is over — what is left falls, and its spoils come to you', 2000);
+      break;
     case 'opening': if (ev.idx === app.myIdx) showOpening(ev); break;
     case 'skillLearned': if (ev.idx === app.myIdx) closeOpening(); break;
     case 'boon': if (ev.idx === app.myIdx) showBoon(ev); break;
@@ -1767,6 +1838,7 @@ function viewFromSim(sim) {
     ec: sim.enemyPool.count,
     obj: sim.obj ? serializeObjective(sim) : null,
     inc: sim.phase === 'arena' && sim.wave && !sim.wave.done ? 1 : 0,
+    wl: sim.waveLeft(),
     loot: sim.lootT !== null && sim.lootT !== undefined ? sim.lootT : null,
     hold: sim.holdCircle ? [sim.holdCircle.x, sim.holdCircle.y, sim.holdCircle.r, sim.holdCircle.held ? 1 : 0] : null,
     hatch: sim.hatch ? [sim.hatch.x, sim.hatch.y] : null,
@@ -1959,6 +2031,7 @@ function viewFromSnaps(dtFrame) {
     ec: s1.ec !== undefined ? s1.ec : null,
     obj: s1.obj || null,
     inc: s1.inc || 0,
+    wl: s1.wl !== undefined ? s1.wl : null,
     loot: s1.loot !== undefined ? s1.loot : null,
     hold: s1.hold || null,
     hatch: s1.hatch,
@@ -2121,6 +2194,7 @@ function frame(now) {
   hudTimer += dtFrame;
   if (view && hudTimer >= 0.1) {
     hudTimer = 0;
+    updateEndSteps(view);
     updateHud(app.meta, view, {
       regionIndex: app.regionIndex,
       regionName: app.regionName,

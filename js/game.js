@@ -1354,6 +1354,9 @@ export class Sim {
       n++;
     }
     this.hordeCulled = (this.hordeCulled || 0) + n;
+    // Say so. Without this the cull is a third of the room dying for no reason
+    // anyone could see (12 Dec 2026 playtest).
+    this.pushEvent({ k: 'waveEnd', culled: n, specialsIn: CONFIG.HORDE_SPECIAL_CHASE_S });
     // What is left has to be killed, so it comes to the party now rather than
     // after STRAGGLER_CHASE_S: the chase flag sends it straight at the
     // nearest living player (no RNG). This is the 5–32 s mop-up the spec
@@ -1393,6 +1396,14 @@ export class Sim {
     if (!def) return true;
     return !!(q.cullExempt || q.clearObjective || def.cullExempt
       || (!CONFIG.HORDE_CULL_LANDMARK_ROLE && enemyRole(def) === 'landmark'));
+  }
+
+  // Seconds left on a horde wave's clock, or null when there is no clock to
+  // show (an objective room, a siege, a wave already over). Read by the HUD.
+  waveLeft() {
+    const w = this.wave;
+    if (this.phase !== 'arena' || this.obj || !w || !w.horde || w.done || !(w.dur < 1e8)) return null;
+    return Math.max(0, +(w.dur - w.t).toFixed(1));
   }
 
   _hordeSpecialCull() {
@@ -1893,7 +1904,24 @@ export class Sim {
     if (!this.hatch || this.over) return;
     let on = false;
     for (const p of this.livePlayers()) {
-      if (!p.downed && dist2(p.x, p.y, this.hatch.x, this.hatch.y) < 70 * 70) { on = true; break; }
+      if (p.downed || dist2(p.x, p.y, this.hatch.x, this.hatch.y) >= 70 * 70) { p.portalWait = 0; continue; }
+      // A PLAYER STILL IN THE END-OF-ROOM PANELS IS NOT LEAVING (12 Dec 2026).
+      // The portal opens at the room's centre, and a player who cleared the
+      // room standing there was extracted four seconds later while still
+      // picking level-up cards — the skill-point step was dropped and the map
+      // opened under the shop. A playtest read it as the sequence changing
+      // order. Until this player has taken the cards and the spoils, closed the
+      // skill step and closed the shop, they do not count as on the portal.
+      // Two valves so a lost message can never trap anyone: a player who
+      // walks is not in a menu, and after EXTRACT_MENU_GRACE_S on the portal
+      // the countdown runs anyway.
+      if (p.moving) p.shopOpen = false;
+      const inMenus = p.pendingOffer || p.treasureOffer || p.spendOffer || p.shopOpen;
+      if (inMenus) {
+        p.portalWait = (p.portalWait || 0) + dt;
+        if (p.portalWait < CONFIG.EXTRACT_MENU_GRACE_S) continue;
+      }
+      on = true; break;
     }
     if (!on) { this.extract = null; return; }
     if (!this.extract) {
@@ -1924,7 +1952,7 @@ export class Sim {
     this.hazards = [];
     // boons expire with the fight, and so does the map-end spend step — the
     // moment has passed, and the ◆ badge is what carries unspent points forward
-    for (const p of this.players) { p.boonTemp = null; p.boonOffer = null; p.spendOffer = 0; }
+    for (const p of this.players) { p.boonTemp = null; p.boonOffer = null; p.spendOffer = 0; p.shopOpen = false; p.portalWait = 0; }
     for (const p of this.livePlayers()) this._recomputeStats(p);
     // The between-maps beat: half of missing HP back, the per-map trait grants.
     // Between FLOORS is where these used to live, and a region has no floors —
@@ -4939,6 +4967,7 @@ export class Sim {
 
   _openShop(p, context = 'shop') {
     if (p.gone) return;
+    p.shopOpen = true;          // until the client's closeShop (see _tickExtract)
     if (!p.shop || p.shop.key !== `${this.regionIndex}:${context}:${this.currentNode ?? -1}`) {
       // locked offers survive into the next shop even if the overlay was never
       // explicitly closed (e.g. the party walked out mid-browse)
@@ -5779,6 +5808,7 @@ export class Sim {
         break;
       }
       case 'closeShop':
+        p.shopOpen = false;     // the portal may count this player again (_tickExtract)
         break; // lock carryover happens when the next shop session opens
       // ---- build management (host-validated, free-form client input) ----
       case 'combine': {
@@ -5950,6 +5980,10 @@ export class Sim {
       ec: this.enemyPool.count,
       obj: serializeObjective(this),
       inc: this.phase === 'arena' && this.wave && !this.wave.done ? 1 : 0,
+      // THE WAVE CLOCK (12 Dec 2026). A horde wave ends on a timer and the
+      // fodder still standing dies at it — and the clock was on nobody's
+      // screen, so a playtest read the cull as enemies dying on their own.
+      wl: this.waveLeft(),
       loot: this.lootT !== null && this.lootT !== undefined ? +this.lootT.toFixed(2) : null,
       hatch: this.hatch ? [r(this.hatch.x), r(this.hatch.y)] : null,
       hold: this.holdCircle ? [r(this.holdCircle.x), r(this.holdCircle.y), r(this.holdCircle.r), this.holdCircle.held ? 1 : 0] : null,
