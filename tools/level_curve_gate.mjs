@@ -75,7 +75,10 @@ function fight(regionIndex, depth, kind, classId, seed0) {
       // clean — or a few seconds after that, for whatever is still in flight.
       const done = sim.cleared || (sim.wave && sim.wave.done && sim.enemyPool.count === 0 && !sim.boss && depth !== BOSS);
       if (done && (!sim.pickups || !sim.pickups.length)) { if (++quiet > 90) break; }
-      else if (done) { if (++quiet > 900) break; }
+      // The sweep. Since 15 Dec 2026 (owner ruling U-5) nothing vacuums the
+      // floor at the clear: the curve is a player who walks their drops up,
+      // and in a big room that takes longer than the 15 s this used to allow.
+      else if (done) { if (++quiet > 45 * 60) break; }
       else quiet = 0;
     }
     const levels = (p.level - lv0) + (p.xpNext > 0 ? p.xp / p.xpNext : 0) - frac0;

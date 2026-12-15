@@ -52,11 +52,45 @@ export function botInput(sim, p, ring, { dodge = false, loot = true } = {}) {
   // field; in a fight it leans toward what is close, as a player does.
   if (loot && sim.pickups && sim.pickups.length) {
     let best = null, bd = Infinity;
-    for (const k of sim.pickups) { const d2 = (k.x - p.x) ** 2 + (k.y - p.y) ** 2; if (d2 < bd) { bd = d2; best = k; } }
+    const skip = p._sweep && p._sweep.skip;
+    for (const k of sim.pickups) {
+      if (skip && skip.has(k)) continue;
+      const d2 = (k.x - p.x) ** 2 + (k.y - p.y) ** 2; if (d2 < bd) { bd = d2; best = k; }
+    }
     if (best) {
       const d = Math.sqrt(bd) || 1;
       const quiet = sim.enemyPool.count === 0;
-      if (quiet) { sim.setInput(p.idx, { mx: (best.x - p.x) / d, my: (best.y - p.y) / d }); return; }
+      if (quiet) {
+        // AROUND THE WALL, NOT INTO IT. Since 15 Dec 2026 (owner ruling U-5)
+        // nothing vacuums the floor at the clear, and a bot walking straight
+        // at the nearest drop parked against room architecture and gave up
+        // with forty drops on the floor (KNOWN-DEFECTS #24's shape). Stuck
+        // means barely moving; the detour sidesteps perpendicular for a
+        // while, flipping side each time. No RNG.
+        const st = p._sweep || (p._sweep = { lx: p.x, ly: p.y, stuck: 0, detour: 0, side: 1, skip: new WeakSet(), tgt: null, tgtT: 0 });
+        // a drop chased for four seconds without reaching it is left for last
+        if (st.tgt === best) { if (++st.tgtT > 240) { st.skip.add(best); st.tgt = null; st.tgtT = 0; } }
+        else { st.tgt = best; st.tgtT = 0; }
+        const moved = Math.hypot(p.x - st.lx, p.y - st.ly); st.lx = p.x; st.ly = p.y;
+        if (moved < 0.4) st.stuck++; else st.stuck = Math.max(0, st.stuck - 2);
+        if (st.stuck > 12 && st.detour <= 0) { st.detour = 48; st.side = -st.side; st.stuck = 0; }
+        // ROUND THE WALLS. Greedy steering slid along a wall face for 40 s
+        // between two drops on its far side (sliding is moving, so it never
+        // read as stuck). Every drop sits in the room's walkable region (the
+        // game snaps them there), so the way to it is a path over that same
+        // flood-filled grid: breadth-first from the body's cell to the drop's,
+        // and steer at the next cell. Re-planned every 15 ticks.
+        let gx = best.x, gy = best.y;
+        if (firstBlock(sim, p.x, p.y, best.x, best.y)) {
+          if (!st.plan || st.planFor !== best || st.planT-- <= 0) { st.plan = gridPath(sim, p.x, p.y, best.x, best.y); st.planFor = best; st.planT = 15; }
+          if (st.plan) { gx = st.plan[0]; gy = st.plan[1]; }
+        }
+        const gd = Math.hypot(gx - p.x, gy - p.y) || 1;
+        const ux = (gx - p.x) / gd, uy = (gy - p.y) / gd;
+        if (st.detour > 0) { st.detour--; sim.setInput(p.idx, { mx: -uy * st.side, my: ux * st.side }); }
+        else sim.setInput(p.idx, { mx: ux, my: uy });
+        return;
+      }
       if (d < 220) { vx += (best.x - p.x) / d * 1.1; vy += (best.y - p.y) / d * 1.1; }
     }
   }
@@ -134,3 +168,47 @@ export function xpForLevels(from, n, base = 10, per = 4) {
   }
   return need;
 }
+
+// The first obstacle the straight segment (x0,y0)→(x1,y1) passes through, by
+// sampling along it — a sweep bot's line of sight, not a renderer's.
+function firstBlock(sim, x0, y0, x1, y1) {
+  const L = Math.hypot(x1 - x0, y1 - y0);
+  const n = Math.max(2, Math.ceil(L / 12));
+  for (let k = 1; k < n; k++) {
+    const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n;
+    for (const o of sim.obstacles) if (x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h) return o;
+  }
+  return null;
+}
+
+// The next waypoint on a breadth-first path over the sim's walkable grid
+// (Sim._reg, the main-region flood fill), or null when there is no grid.
+function gridPath(sim, x0, y0, x1, y1) {
+  const r = sim._reg;
+  if (!r || !r.count) return null;
+  const cell = (x, y) => Math.min(r.cols - 1, Math.max(0, (x / r.C) | 0)) + Math.min(r.rows - 1, Math.max(0, (y / r.C) | 0)) * r.cols;
+  const a = cell(x0, y0), b = cell(x1, y1);
+  const prev = new Int32Array(r.cols * r.rows).fill(-1);
+  prev[a] = a;
+  const q = [a];
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h];
+    if (c === b) break;
+    const ci = c % r.cols, cj = (c / r.cols) | 0;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ni = ci + di, nj = cj + dj;
+      if (ni < 0 || nj < 0 || ni >= r.cols || nj >= r.rows) continue;
+      const n = nj * r.cols + ni;
+      if (prev[n] >= 0 || (!r.ok[n] && n !== b)) continue;
+      prev[n] = c; q.push(n);
+    }
+  }
+  if (prev[b] < 0) return null;
+  // walk back to the cell after the start
+  let c = b, step = b;
+  while (prev[c] !== c) { step = c; c = prev[c]; }
+  // a cell or two ahead, so the body cuts corners the grid allows
+  let ahead = step;
+  return [(ahead % r.cols) * r.C + r.C / 2, ((ahead / r.cols) | 0) * r.C + r.C / 2];
+}
+

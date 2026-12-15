@@ -4513,7 +4513,21 @@ export class Sim {
       m.v += value; m.xp = (m.xp === undefined ? m.v - value : m.xp) + xpValue;
       return;
     }
-    this.pickups.push({ x: clamp(x, WALL + 10, this.W - WALL - 10), y: clamp(y, WALL + 10, this.H - WALL - 10), v: value, xp: xpValue, vx: 0, vy: 0, target: -1 });
+    // NEVER INSIDE A WALL (15 Dec 2026). Bodies phase through architecture
+    // when they chase, and a body that died inside a wall dropped its loot
+    // there. The clear used to vacuum it out; since drops are collected by hand
+    // (owner ruling U-5) a drop inside a wall was simply unreachable. It is
+    // pushed out to open floor the way a body is.
+    const at = { x: clamp(x, WALL + 10, this.W - WALL - 10), y: clamp(y, WALL + 10, this.H - WALL - 10) };
+    if (this._inObstacle(at.x, at.y, 6)) {
+      this._pushOut(at, 10);
+      at.x = clamp(at.x, WALL + 10, this.W - WALL - 10); at.y = clamp(at.y, WALL + 10, this.H - WALL - 10);
+    }
+    // ...and never in a pocket the party cannot walk into: the same snap the
+    // boss's ward uses, so a body that phased into sealed architecture and died
+    // there drops where a player can reach.
+    if (!this.inMainRegion(at.x, at.y)) { const [mx, my] = this.mainRegionSpot(at.x, at.y); at.x = mx; at.y = my; }
+    this.pickups.push({ x: at.x, y: at.y, v: value, xp: xpValue, vx: 0, vy: 0, target: -1 });
   }
 
   _tickPickups(dt) {
