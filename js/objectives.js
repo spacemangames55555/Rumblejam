@@ -136,7 +136,7 @@ export function initObjective(sim, node) {
       // out the wall has squeezed the party into a narrow slit right against
       // it. The door opens, the map releases, and it starts again. That
       // squeeze is the level's identity, so it is computed, not hoped for.
-      o.segs = 3 + (sim.regionIndex >= 3 ? 1 : 0);
+      o.segs = CONFIG.BREACH_SEGMENTS;   // R-24: was 3, and 4 from region 3
       o.seg = 0;
       o.doors = [];
       const usable = sim.W - 2 * WALL - 260;             // leave room for the gate
@@ -144,7 +144,7 @@ export function initObjective(sim, node) {
         o.doors.push(Math.round(WALL + 130 + (usable * i) / (o.segs + 1)));
       }
       o.wallX = WALL - 30;
-      o.dps = 55;
+      o.dpsPct = CONFIG.BREACH_WALL_HP_PCT;   // of max health a second (R-24; was a flat 55)
       // The gate at the far end IS the extraction portal (see _clearFight):
       // there is no mid-map hatch on this level, you leave through the door
       // you spent the whole corridor earning.
@@ -684,7 +684,10 @@ const BREACH_SLIT = 240;
 function beginBreachLeg(sim, o) {
   const targetX = o.seg < o.doors.length ? o.doors[o.seg] : o.gate.x;
   const len = Math.max(240, targetX - o.wallX);
-  o.segDur = clamp(len / 30, 25, 40);          // ~25–40s, longer legs hold longer
+  // R-24: legs were len/30 clamped to 25–40 s — 100–160 s of corridor for a
+  // room whose plain counterpart lasts 34–44 s. CONFIG.BREACH_LEG_S.
+  const [lo, hi, per] = CONFIG.BREACH_LEG_S;
+  o.segDur = clamp(len / per, lo, hi);
   o.segT = o.segDur;
   o.speed = Math.max(6, (len - BREACH_SLIT) / o.segDur);
   o.wallStop = targetX - BREACH_SLIT;          // the slit, and no further
@@ -708,7 +711,7 @@ function tickBreach(sim, o, dt) {
   for (const p of sim.livePlayers()) {
     if (p.downed) continue;
     if (doorX !== null && p.x > doorX - 26) { p.x = doorX - 26; }
-    if (p.x < o.wallX) sim.hurtPlayer(p, o.dps * dt, null, { trueDamage: true });
+    if (p.x < o.wallX) sim.hurtPlayer(p, o.dpsPct * p.stats.vitality * dt, null, { trueDamage: true });
     if (doorX === null && dist2(p.x, p.y, o.gate.x, o.gate.y) < 100 * 100) { o.done = true; return; }
   }
   // enemies swallowed by the collapse die with it, and nothing lives past the
@@ -909,7 +912,8 @@ function objectiveBaseMult(o, sim) {
   // Breach, it is a Breach with no enemies in it and no way to fail. The taper
   // was authored across four floors and the floor of 1.0 is what stops it
   // running off the end of its own axis.
-  if (o.type === 'breach') return Math.max(1.0, 2.6 - 0.4 * (sim.regionIndex - 1));
+  // R-24: was max(1, 2.6 - 0.4(r-1)) — see CONFIG.BREACH_SPAWN_MULT
+  if (o.type === 'breach') { const t = CONFIG.BREACH_SPAWN_MULT; return t[Math.min(t.length, Math.max(1, sim.regionIndex | 0)) - 1]; }
   if (o.type === 'payload') return 0.9;
   // Relic Run has NO ambient inflow at all: its whole budget is pre-spent as
   // the five packs that land with the five relics (see spawnNextRelic). The

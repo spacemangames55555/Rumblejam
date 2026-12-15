@@ -1465,19 +1465,37 @@ try {
     const snapMid = s.getSnapshot();
     if (snapMid.inc === 0 && snapMid.enemies.length > 0) ok(`counter: spawn-stop switches to the exact alive count (${snapMid.enemies.length})`);
     else fail(`counter state: inc=${snapMid.inc} n=${snapMid.enemies.length}`);
-    // leave drops on the ground, kill everything → the clear collects them
+    // leave drops on the ground, kill everything → the clear LEAVES them there
+    // (owner ruling, 15 Dec 2026: a player collects what they walk over)
     for (const e of [...s.enemyPool]) s._killEnemy(e, null);
     for (const e of [...s.enemyPool]) s._killEnemy(e, null);
     for (const e of [...s.enemyPool]) s._killEnemy(e, null);
+    const pl = s.players[0];
+    pl.x = 120; pl.y = 120;                                  // well away from the drops
+    for (const m of s.pickups) m.target = -1;
     const ground = s.pickups.reduce((a, m) => a + m.v, 0);
-    const fl0 = s.fightLoot;
-    const mats0 = s.players[0].materials;
-    for (let i = 0; i < 45 && !s.cleared; i++) s.tick();
+    const mats0 = pl.materials;
+    for (let i = 0; i < 45 && !s.cleared; i++) { s.setInput(0, { mx: 0, my: 0 }); s.tick(); }
     const rc = s.events.filter(e => e.k === 'roomClear').pop();
-    const scooped = s.fightLoot - fl0;
-    if (rc && ground > 0 && rc.lost === 0 && s.pickups.length === 0 && scooped >= ground && s.players[0].materials > mats0)
-      ok(`a clear collects the floor (ground ${ground}, credited ${scooped}, lost ${rc.lost})`);
-    else fail(`vacuum: ground=${ground} scooped=${scooped} mats=${s.players[0].materials - mats0} event=${JSON.stringify(rc)}`);
+    const still = s.pickups.reduce((a, m) => a + m.v, 0);
+    if (rc && ground > 0 && still >= ground - 1e-6 && pl.materials === mats0 && rc.onFloor >= Math.round(ground) - 1)
+      ok(`a clear leaves the floor where it is (◆ ${Math.round(ground)} on the floor, nothing credited, the banner says ${rc.onFloor})`);
+    else fail(`clear: ground ${ground}, still ${still}, credited ${pl.materials - mats0}, event ${JSON.stringify(rc)}`);
+    // walking over it collects it
+    const m0 = s.pickups[0];
+    if (m0) {
+      const before = pl.materials;
+      for (let i = 0; i < 60 && s.pickups.includes(m0); i++) { pl.x = m0.x; pl.y = m0.y; s.tick(); }
+      if (!s.pickups.includes(m0) && pl.materials > before) ok(`walking over a drop after the clear collects it (+${pl.materials - before})`);
+      else fail('a drop walked over after the clear was not collected');
+    }
+    // leaving loses what is left, and says so
+    const left = Math.round(s.pickups.reduce((a, m) => a + m.v, 0));
+    s.events.length = 0;
+    s._finishNode();
+    const told = s.events.find(e => e.k === 'toast' && /left behind/.test(e.text || ''));
+    if (left < 1 || (told && s.pickups.length === 0)) ok(`leaving the room loses the drops left on the floor and says so (${told ? told.text : 'none left'})`);
+    else fail(`leaving with ◆ ${left} on the floor: pickups ${s.pickups.length}, message ${JSON.stringify(told)}`);
 
     // siege looting window: boss death → countdown → THEN fizzle + hatch + shop
     const g = new Sim({ seed: 62, party: [{ idx: 0, key: 'k', name: 'G', charId: T1, color: '#fff' }] });
@@ -2691,7 +2709,9 @@ try {
       enter3(g, 'breach'); g.god = true; gear3(g);
       const o = g.obj;
       if (o.need !== undefined || o.kills !== undefined) { bad++; fail('breach still tracks a kill quota'); }
-      if (o.segDur < 25 || o.segDur > 40) { bad++; fail(`segment timer ${o.segDur.toFixed(0)}s outside 25-40s`); }
+      // R-24 (15 Dec 2026) shortened the legs; the window is the config's
+      const [legLo, legHi] = CFG.BREACH_LEG_S;
+      if (o.segDur < legLo - 1e-6 || o.segDur > legHi + 1e-6) { bad++; fail(`segment timer ${o.segDur.toFixed(0)}s outside ${legLo}-${legHi}s`); }
       // run one whole leg with the party parked and watch the squeeze
       const durs = [], slits = [];
       let seg = 0;

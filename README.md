@@ -60,9 +60,11 @@ co-op networking.
   60–90 s (rate grows with floor and map depth), then stops — survivors rush
   you to contact — and the fight ends when the field is empty. Level-ups
   **bank** during the fight and resolve at the clear.
-- **Clear vacuum & siege sweep.** Ordinary room clears wait 0.5 s so the final
-  kill and cull dissolve read, then vacuum remaining floor pickups to the
-  nearest living player (`0` lost). Once spawning ends, enemies outside 300 u of
+- **Clear & siege sweep.** Ordinary room clears wait 0.5 s so the final
+  kill and cull dissolve read. Floor pickups STAY on the floor — a player
+  collects what they walk over, and what is left when the party leaves is
+  lost, with a toast saying how much (owner ruling U-5, 15 Dec 2026; the clear
+  used to vacuum them to the nearest player). Once spawning ends, enemies outside 300 u of
   every living player for 4 s phase through walls to chase (up to 6 at once,
   farthest-first), and ordinary stragglers still alive 20 s after the last spawn
   when `<= 8` remain are culled into `fx.cull_puff` while dropping their normal
@@ -739,6 +741,11 @@ never loads them:
   health at the level a player meets them, from live content and fourteen
   built characters, against a ceiling per role. Also holds the +40% speed cap
   in actual movement and the speed card sizes. `--verbose` prints every hit.
+- `node tools/breach_gate.mjs` — **Breach is about one wave's worth of
+  fight** (R-24). A whole Breach, start to gate, must field 0.75–1.3× a plain
+  wave's enemies in regions 1, 3, 5 and 8 (it was 4.4–9.6×); its collapse
+  bites a share of max health a second, not a flat number; three legs on
+  clocks inside `CONFIG.BREACH_LEG_S`.
 - `node tools/hazard_gate.mjs` — **every region's ground does what it
   says.** A character is stood on the real floor of a plain fight in each
   region with the wave stopped: a slow is timed against open floor, a burn is
@@ -926,7 +933,7 @@ never loads them:
   autonomous map-1 kite/clumsy bot harness.
 - `node tools/straggler_test.mjs` — verifies the 4 s straggler wall-phase chase, 6-chaser
   farthest-first cap, 20 s / `<= 8` alive cull with `fx.culls` wire round-trip, 0.5 s clear
-  hold, and floor-loot vacuum.
+  hold, and that the clear leaves floor loot where it fell (U-5).
 - `node tools/offence_test.mjs [seconds]` — **can a player kill anything?**
   Walks every *selectable* class (never a sample), spends its opening skill
   point, ticks real seconds and reads what the *player* dealt. It never calls `damageEnemy` on the

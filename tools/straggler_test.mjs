@@ -225,7 +225,7 @@ else fail(`after clear: straggle=${pylon.straggle} cullAt=${g.straggleCullAt}`);
   else fail(`wire carried ${wired.length} puffs`);
 }
 
-// ---- a normal clear collects the floor, after a half-second, nearest player ----
+// ---- a normal clear waits half a second, and leaves the floor loot on the floor ----
 {
   const s = new Sim({ seed: 11, party: [
     { idx: 0, key: 'k', name: 'K', charId: 'toh_samurai', color: '#fff' },
@@ -256,11 +256,13 @@ else fail(`after clear: straggle=${pylon.straggle} cullAt=${g.straggleCullAt}`);
   if (s.cleared && held >= CONFIG.STRAGGLER_CLEAR_HOLD_S - dt && held <= CONFIG.STRAGGLER_CLEAR_HOLD_S + dt * 2) {
     ok(`clear screen opens ${held.toFixed(3)}s after the win`);
   } else fail(`clear hold ${held.toFixed(3)}s cleared=${s.cleared}`);
+  // Owner ruling, 15 Dec 2026: the clear no longer vacuums the floor. The drop
+  // stays where it fell and nobody is credited until somebody walks over it.
   const rc = s.events.filter(e => e.k === 'roomClear').pop();
-  if (rc && rc.lost === 0 && s.pickups.length === 0 && b.materials >= beforeB + 4 && a.materials === beforeA) {
-    ok(`floor loot went to the nearer player (${beforeB} -> ${b.materials}) and nothing was lost`);
+  if (rc && rc.lost === 0 && s.pickups.length === 1 && b.materials === beforeB && a.materials === beforeA && rc.onFloor >= 4) {
+    ok(`the clear leaves floor loot where it fell (◆ ${rc.onFloor} on the floor) and credits nobody`);
   } else {
-    fail(`vacuum a=${a.materials - beforeA} b=${b.materials - beforeB} lost=${rc && rc.lost} pickups=${s.pickups.length}`);
+    fail(`clear: a=${a.materials - beforeA} b=${b.materials - beforeB} lost=${rc && rc.lost} onFloor=${rc && rc.onFloor} pickups=${s.pickups.length}`);
   }
 }
 

@@ -1366,13 +1366,9 @@ export class Sim {
     // ...and HORDE_SPECIAL_CHASE_S later the specials go too (Designer ruling
     // 2 Nov 2026): the map-3 tail was 16–21 s of specials walking in.
     this.wave.specialCullAt = this.time + CONFIG.HORDE_SPECIAL_CHASE_S;
-    // Everything on the floor comes to the party now, not when the last
-    // special dies: the fodder's loot is the wave's payout.
-    for (const m of this.pickups) {
-      if (m.target !== -1) continue;
-      const p = this.nearestLivingPlayer(m.x, m.y);
-      if (p) m.target = p.idx;
-    }
+    // The fodder's loot stays where it fell. It used to be magneted to the
+    // party here; since 15 Dec 2026 (owner ruling) a player collects what they
+    // walk over, and nothing else.
   }
 
   // THE SPECIAL CULL. HORDE_SPECIAL_CHASE_S after the timer cull, every body
@@ -1428,11 +1424,7 @@ export class Sim {
     }
     this.hordeSpecialCulled = (this.hordeSpecialCulled || 0) + n;
     this.hordeCulled = (this.hordeCulled || 0) + n;
-    for (const m of this.pickups) {
-      if (m.target !== -1) continue;
-      const p = this.nearestLivingPlayer(m.x, m.y);
-      if (p) m.target = p.idx;
-    }
+    // and its loot stays on the floor too (owner ruling, 15 Dec 2026)
   }
 
   // Ordinary rooms cap the bank at SPAWN_BANK_CAP. Map 1 does not: a cap
@@ -1788,13 +1780,14 @@ export class Sim {
     this.cleared = true;
     this.clearHoldUntil = null;
     this._sanitizeArena();   // safety first, popups second
-    // Anything still on the floor is collected, not deleted. A clear used to
-    // fizzle the pile on the same tick — a cull that emptied the room, and an
-    // ordinary last kill, both posted "lost to the dark" for drops the player
-    // had not walked over yet. The banner still reports a lost count; a clear
-    // pays it as zero. The siege keeps its own timed sweep (_tickLoot).
-    const lost = this._vacuumLoot();
-    this.pushEvent({ k: 'roomClear', collected: this.fightPaid, lost });
+    // WHAT IS ON THE FLOOR STAYS ON THE FLOOR (owner ruling, 15 Dec 2026).
+    // The clear used to vacuum every drop to the nearest player; now a player
+    // collects what they walk over, the room stays open for it, and whatever
+    // is still lying there when the party leaves is lost (_finishNode says how
+    // much). The siege keeps its own timed sweep (_tickLoot).
+    let onFloor = 0;
+    for (const m of this.pickups) onFloor += m.v;
+    this.pushEvent({ k: 'roomClear', collected: this.fightPaid, lost: 0, onFloor: Math.round(onFloor) });
     this.pushEvent({ k: 'sfx', s: 'door' });
     for (const p of this.livePlayers()) this._clearRewards(p);
     if (this.arenaNode.kind === 'elite' || this.arenaNode.kind === 'elite_arena' || this.arenaNode.kind === 'bounty') {
@@ -1831,32 +1824,6 @@ export class Sim {
     return { x, y };
   }
 
-  // Pull every pickup still on the floor to the nearest living player and
-  // credit it through the normal pickup path (XP, onboarding, fight tally,
-  // pickup procs). Whole value, one player — the same rule a magnet uses.
-  // Ties go to the lower player index. Order is the pile's own order.
-  // Nobody standing: there is no one to pay, so the pile fizzles as before.
-  _vacuumLoot() {
-    const living = [];
-    for (const p of this.players) if (!p.gone && !p.downed) living.push(p);
-    if (!living.length) return this._fizzleLoot();
-    const pile = this.pickups.slice();
-    this.pickups.length = 0;
-    for (const m of pile) {
-      let best = living[0], bestD = dist2(m.x, m.y, best.x, best.y);
-      for (let i = 1; i < living.length; i++) {
-        const p = living[i];
-        const d = dist2(m.x, m.y, p.x, p.y);
-        if (d < bestD) { best = p; bestD = d; }
-      }
-      this.fightLoot += m.v;
-      this.fightPaid += this._collectMaterial(best, m.v, m.xp);
-    }
-    return 0;
-  }
-
-  // uncollected materials vanish — visibly (little pops where they sat).
-  // The siege's loot window still ends here. A fight clear does not.
   _fizzleLoot() {
     let lost = 0;
     for (let i = 0; i < this.pickups.length; i++) {
@@ -1943,6 +1910,10 @@ export class Sim {
 
   _finishNode() {
     const node = this.arenaNode;
+    // Drops left behind are lost, and the party is told how much (15 Dec 2026).
+    let left = 0;
+    for (const m of this.pickups) left += m.v;
+    if (left >= 1) this.pushEvent({ k: 'toast', idx: -1, text: `◆ ${Math.round(left)} left behind on the floor` });
     this.phase = 'map';
     this.arenaNode = null;
     this.wave = null;
