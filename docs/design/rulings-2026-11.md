@@ -12,6 +12,7 @@ Decided by the user, 14 Nov 2026:
 | U-2 | **One PR per patch, merged by Claude once every gate is green** against the baseline. The user reviews after the fact. |
 | U-3 | **Order of work: regions 3–8, then whole-game balance, then skill animations.** If time runs short, that is the order things are finished in. |
 | U-4 | **Monsters ship on code-drawn silhouettes.** Painted sprites follow later from per-monster art briefs. Regions are therefore no longer blocked on art. |
+| U-5 | **Drops are collected by hand** (15 Dec 2026). Nothing is auto-collected at the end of a round: the wave-end culls no longer magnet the floor to the party and the clear no longer vacuums it. A player walks over what they want; what is left when the party leaves is lost. |
 
 "Green" means `node tools/run_gates.mjs --baseline=…` reports no new failing line. Main is allowed to carry a known red; a patch may not add one, and may not hide behind one — the comparison is per failing line, not per file.
 
@@ -261,6 +262,22 @@ Two fixtures then disagreed with the first pass, and both were right. `tree_dps`
 | Druid real-room clear rate | — | 6.9 / 9.8 / 5.9 kills a second against medians 6.6 / 9.2 / 5.8 |
 
 **Cost, recorded rather than hidden.** The Hunter's hounds now die to bosses like everyone else's animals, and the Hunter's boss time-to-kill went from about the median to ×1.2–1.5 of it — it joins the Priest, Witch Doctor and Mage as the classes that are slow against bosses (next pass). Its ring output and room clear rate are unchanged. And the Necromancer's skeletons, which stack several health passives on top of the faster Summons scaling, now carry ~1,200 health — they were already never dying, so this changes no output, but a skeleton that taunts is now a very good wall. Survival is the measurement that will say whether that matters.
+
+## R-24 — Breach is about one wave's worth of fight (15 Dec)
+
+**Found.** The owner: "the game type breach is way too difficult". With the player mortal, the room bot staying ahead of the collapse, and characters at the level curve's level for the node: **36 deaths in 36 Breach runs** in regions 1–3, against 28 of 36 in plain fights at the same depth. Three causes:
+- **Breach never stopped spawning.** A plain wave stops on its timer. Breach spawned at a plain room's peak rate (×2.6 in region 1, tapering to ×1 by region 5) for its whole length. Over the level it fielded **4.4–9.6× a plain wave's enemies**: 1,294 in region 1 against 181, and 2,593 in region 2 against 271.
+- **It was long.** 3 legs, 4 from region 3, each on a 25–40 s clock: 100–160 s of corridor against a 39–61 s plain wave, with no healing in between.
+- **The collapse bit a flat 55 a second.** That is 69% of a region-1 character's health and 20% of a region-8 one's.
+
+**Ruled.**
+- **Spawns.** A per-region spawn multiplier (`CONFIG.BREACH_SPAWN_MULT`, ×0.5 in region 1 rising to ×1.45 in region 8). A whole Breach now fields 0.88–1.04× a plain wave in every region. One flat number cannot fit, because plain waves grow across the regions and Breach's length does not.
+- **Length.** 3 legs everywhere, each on a 12–18 s clock (`BREACH_LEG_S`).
+- **The collapse.** It bites **25% of max health a second** (`BREACH_WALL_HP_PCT`): a warning you can step out of, the same in every region.
+
+**After, same bot and characters.** Breach deaths 5 / 10 / 6 of 12 in regions 1 / 2 / 3, against 9 / 10 / 9 in plain fights. It is now about as dangerous as a plain fight, and still a corridor with no safe side.
+
+**Checked.** `breach_gate` holds the enemy count (0.75–1.3× a plain wave in regions 1, 3, 5 and 8), the wall's bite as a share of health, and the leg clocks. It catches the old spawn taper (×4.56 in region 1) and the flat 55 wall (36.7% a second on a 150-health body).
 
 ## R-23 — No hit deletes a typical character, and speed has a ceiling (12 Dec)
 

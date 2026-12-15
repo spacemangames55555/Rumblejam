@@ -337,6 +337,24 @@ export const CONFIG = {
   // extraction countdown — for at most this long, so a lost message cannot
   // trap anyone (Sim._tickExtract, 12 Dec 2026).
   EXTRACT_MENU_GRACE_S: 30,
+  // BREACH (R-24, 15 Dec 2026 — owner: "way too difficult"). Measured with the
+  // player mortal at the level curve's level: 36 deaths in 36 Breach runs in
+  // regions 1–3, against 28 of 36 in plain fights at the same depth. A plain
+  // wave stops on its timer; Breach spawned at a plain room's peak rate (×2.6
+  // in region 1) for its whole length — 355 enemies in its first minute
+  // against 121 — into one short corridor segment, from both ends. Over the
+  // whole level it fielded 4.4–9.6× a plain wave's enemies (2,593 in region 2,
+  // against 271). By region (index 0 = region 1), chosen so a whole Breach
+  // fields about one plain wave's worth: plain waves grow across the regions
+  // and Breach's length does not, so one flat number cannot fit all eight.
+  BREACH_SPAWN_MULT: [0.5, 0.64, 0.77, 0.9, 1.04, 1.18, 1.31, 1.45],
+  // The collapse's bite, as a share of max health a second (true damage). It
+  // was a flat 55 — 69% of a region-1 character's health a second, 20% of a
+  // region-8 one's.
+  BREACH_WALL_HP_PCT: 0.25,
+  // Each leg's clock: corridor length / per, clamped to [lo, hi] seconds.
+  BREACH_LEG_S: [12, 18, 45],   // was [25, 40, 30] (and 4 legs from region 3): 100–160 s of corridor
+  BREACH_SEGMENTS: 3,
 
   // Level-up airhorn (the game's first external asset — see assets/)
   AIRHORN_PATH: 'assets/airhorn.mp3',

@@ -455,7 +455,7 @@ function updateEndSteps(view = endView) {
   const show = !!(view && view.mode === 'arena' && view.cleared && view.kind !== 'siege' && app.mode === 'run');
   if (!show) { if (endKey) { el.classList.add('hidden'); endKey = ''; } return; }
   const steps = [['cards', 'Level up'], ...(SPOILS_KINDS.has(view.kind) ? [['spoils', 'Champion spoils']] : []),
-    ['skills', 'Skill points'], ['shop', 'Shop'], ['extract', 'Walk to EXTRACT']];
+    ['skills', 'Skill points'], ['shop', 'Shop'], ['extract', 'Collect drops, then EXTRACT']];
   const cur = cardsOutstanding() ? 'cards'
     : treasureOutstanding() ? 'spoils'
     : (isSkillsOpen() || (spendOffered() && !app.spendDismissed && unspentPoints() > 0)) ? 'skills'
@@ -1537,7 +1537,10 @@ function handleEvent(ev) {
     case 'roomClear':
       // Plain text, like every other banner. The old <b> tag was escaped and
       // drawn as letters. The count is formatted here; the sim total is exact.
-      banner('FIELD CLEAR', lootLine(ev.collected, ev.lost, ' · nothing wasted'), 2200);
+      // Drops are collected by hand (15 Dec 2026): say what is still lying there.
+      banner('FIELD CLEAR', ev.onFloor > 0
+        ? `${lootLine(ev.collected, 0, '')} · ◆ ${fmtCount(ev.onFloor)} still on the floor — walk over it before you leave`
+        : lootLine(ev.collected, 0, ' · nothing left behind'), 2600);
       break;
     case 'lootOver':
       banner('THE SPOILS SETTLE', `${lootLine(ev.collected, ev.lost, '')} — shop, then descend`, 2400);
@@ -1580,7 +1583,7 @@ function handleEvent(ev) {
     } break;
     case 'treasureDone': if (ev.idx === app.myIdx) { heldTreasure = null; closeTreasure(); pokeSkillsAnnounce(); } break;
     case 'waveEnd':
-      banner('TIME!', 'the wave is over — what is left falls, and its spoils come to you', 2000);
+      banner('TIME!', 'the wave is over — what is left falls; pick up what it drops', 2000);
       break;
     case 'opening': if (ev.idx === app.myIdx) showOpening(ev); break;
     case 'skillLearned': if (ev.idx === app.myIdx) closeOpening(); break;

@@ -37,8 +37,8 @@ that has never been seen to fail proves nothing. When you add a check, break
 the thing on purpose and watch it go red.
 
 **Decisions are written down.** `docs/design/rulings-2026-11.md` holds every
-balance call made in this push (R-1 … R-23), each with the measurement behind
-it, and the owner's four instructions (U-1 … U-4). Read it before changing a
+balance call made in this push (R-1 … R-24), each with the measurement behind
+it, and the owner's instructions (U-1 … U-5). Read it before changing a
 number it set. `docs/GDD.md` is the design; `docs/KNOWN-DEFECTS.md` is what is
 known to be wrong.
 
@@ -209,6 +209,7 @@ Full text and measurements: `docs/design/rulings-2026-11.md`.
 | R-21 | Every region's Nest Purge besieges its own nest, which births the region's own commonest creature. |
 | R-22 | A marked boss counts as a full room of the Priest's marks. |
 | R-23 | No single hit takes more than 35% of a typical character's health; bonus speed caps at +40%. |
+| R-24 | Breach fields about one plain wave's worth of enemies, on 12–18 s legs; its wall bites 25% of max health a second. |
 
 ---
 

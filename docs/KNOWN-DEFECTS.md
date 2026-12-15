@@ -2104,3 +2104,15 @@ Three planted defects are each caught: spoils shown immediately, extraction igno
 
 **Gated.** `persist_gate`: a shield broken mid-room stays broken through 2 s of play, and the next room's door gives it back. The old per-tick refill, planted, is caught. `engine_gate`'s armor probe now stages its Defense before the door, as a character who earned it would have it, and still finds the shield scaling with Defense (81 against 35).
 
+## #46 — (Medium) Drops could land inside walls or sealed pockets, where nobody can walk — FIXED 15 Dec 2026
+
+**Exposed by owner ruling U-5** (drops are collected by hand). Enemies phase through architecture when they chase the party. A body that died inside a wall, or in a pocket of architecture sealed off from the room, dropped its loot there. The clear used to vacuum everything, so it never mattered. With pickup by hand, those drops could not be reached.
+
+**Fixed.** `_dropMaterial` pushes a drop that would land inside a wall out to open floor, the way a body is pushed. A drop outside the room's walkable region is snapped into it, with the same snap the boss's ward uses (`mainRegionSpot`).
+
+**And the measuring player.** `level_curve_gate` went red in region 3 map 3 and region 8 map 5: 0.99 and 0.93 levels a fight against a 1–2 window. Its player relied on the vacuum for whatever it had not walked over. `tools/lib/room_bot.mjs` now sweeps the floor like a player once the room is quiet:
+- it paths around walls by breadth-first search over the same walkable grid, instead of sliding along a wall face for 40 s between two drops on the far side;
+- it leaves for last a drop it has chased for 4 s without reaching.
+
+The gate's post-clear sweep is allowed 45 s. Region 3's map-3 fights now sweep clean in 62–88 s, and `level_curve_gate` is green in all eight regions (55 checks).
+
